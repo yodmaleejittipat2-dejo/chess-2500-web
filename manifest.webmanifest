@@ -1,0 +1,16 @@
+{
+  "name": "เส้นทางสู่ 2500 · ฝึกหมากรุก",
+  "short_name": "ฝึกหมากรุก",
+  "description": "ตารางฝึกหมากรุก เช็คอินรายวัน ฝึกมองล่วงหน้า และบันทึกพัฒนาการเรตติ้ง",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2f5d46",
+  "theme_color": "#2f5d46",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

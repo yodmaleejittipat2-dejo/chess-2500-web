@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เส้นทางสู่ 2500</title>
+<meta name="description" content="ตารางฝึกหมากรุก เช็คอินรายวัน และบันทึกพัฒนาการเรตติ้ง">
+<meta name="theme-color" content="#2f5d46">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: เพื่อนโค้ชที่ใจดีแต่จริงจัง อ่านง่ายสำหรับเด็ก 13–14 ปี
+   IDEA: สมุดฝึกของนักหมากรุก วางบนกระดานไม้สีเขียว
+   PICTURE: การ์ด "วันนี้" ที่มีปุ่มเช็คอินใหญ่ + ปฏิทินช่องหมากรุก
+   COLOUR and TYPE: เขียวกระดาน #2f5d46 นำ ขาวเป็นพื้น ทองเป็นสีเน้น / Kanit + Sarabun
+   LAYOUT: แถบหัวสีเขียวเต็มจอ แล้วการ์ดวันนี้คู่ปฏิทิน ตามด้วยเรตติ้ง ตาราง แหล่งเรียน */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1511);--ink:light-dark(#17201b,#e9efe9);--soft:light-dark(#5b6a61,#9fb0a5);--g:light-dark(#2f5d46,#3d7a5b);--g2:light-dark(#e6efe8,#1a2a21);--line:light-dark(#d7e2da,#2a3d31);--gold:#f2b134;--card:light-dark(#ffffff,#142019)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Kanit,Sarabun,sans-serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:26px;margin-bottom:14px}h3{font-size:19px}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--g2);font-weight:600}
+button:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.muted{color:var(--soft);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--g);color:#fff;background-image:conic-gradient(rgba(255,255,255,.05) 25%,transparent 0 50%,rgba(255,255,255,.05) 0 75%,transparent 0);background-size:56px 56px}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top .date{opacity:.85;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.stat{background:rgba(0,0,0,.22);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-family:Kanit,sans-serif;font-size:clamp(26px,4vw,36px);line-height:1.1;white-space:nowrap}
+.stat span{font-size:14px;opacity:.85}
+.stat.hot b{color:var(--gold)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="top band"><div class="wrap">
+  <h1>เส้นทางสู่ 2500</h1>
+  <div class="date" id="today"></div>
+  <div class="stats">
+    <div class="stat hot"><b id="sStreak">0 วัน</b><span>เรียนต่อเนื่อง</span></div>
+    <div class="stat"><b id="sBest">0 วัน</b><span>ต่อเนื่องสูงสุด</span></div>
+    <div class="stat"><b id="sTotal">0 วัน</b><span>เรียนไปแล้วทั้งหมด</span></div>
+    <div class="stat"><b id="sElo">–</b><span>เรตติ้งล่าสุด</span></div>
+  </div>
+</div></header>
+
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.chip{min-height:40px;border-radius:999px;padding:0 14px;font-weight:600;font-size:15px;background:var(--g2)}
+.chip[aria-pressed=true]{background:var(--g);color:#fff}
+.sess{border-top:1px solid var(--line);padding:14px 0}
+.sess h3 span{font-family:Sarabun,sans-serif;font-weight:400;color:var(--soft);font-size:15px;margin-left:6px;white-space:nowrap}
+.task{display:flex;gap:12px;align-items:center;padding:8px 0;cursor:pointer}
+.task input{width:26px;height:26px;accent-color:var(--g);flex:none}
+.task.done span{text-decoration:line-through;color:var(--soft)}
+.checkin{width:100%;min-height:64px;font-size:21px;font-family:Kanit,sans-serif;background:var(--gold);color:#1b1405;margin-top:8px;border-radius:16px;transition:transform .2s}
+.checkin.ok{background:var(--g);color:#fff}
+.checkin:active{transform:scale(.98)}
+.undo{background:none;color:var(--soft);font-weight:400;font-size:15px;text-decoration:underline;padding:0;min-height:36px}
+.timer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;padding:14px;border-radius:14px;background:var(--g2)}
+.timer .big{font-size:40px;min-width:4.2ch;font-variant-numeric:tabular-nums}
+.timer button{background:var(--card)}
+.cal{display:grid;grid-template-columns:auto repeat(12,minmax(0,1fr));gap:4px;font-size:13px;color:var(--soft)}
+.cal i{aspect-ratio:1;border-radius:5px;background:var(--g2);display:block}
+.cal i.on{background:var(--g)}.cal i.now{outline:2px solid var(--gold);outline-offset:1px}.cal i.fut{opacity:.35}
+.week{display:flex;gap:6px;margin-top:16px}
+.week div{flex:1;text-align:center;padding:8px 0;border-radius:10px;background:var(--g2);font-size:14px}
+.week div.on{background:var(--g);color:#fff}
+.msg{min-height:1.6em;color:var(--g);font-weight:600;margin-top:6px}
+</style>
+<section class="band"><div class="wrap grid2">
+  <div class="card">
+    <h2 style="margin:0">วันนี้ต้องฝึกอะไร</h2>
+    <div class="muted">วันนี้เป็นวันแบบไหน กดเลือกได้</div>
+    <div class="chips" id="modes"></div>
+    <div id="sessions"></div>
+    <button class="checkin" id="ci">เช็คอิน: วันนี้ฉันฝึกแล้ว</button>
+    <div class="msg" id="ciMsg"></div>
+    <button class="undo" id="unci" hidden>ยกเลิกเช็คอินวันนี้</button>
+    <div class="timer">
+      <div class="big" id="tm">30:00</div>
+      <button data-min="15">15 นาที</button><button data-min="30">30 นาที</button><button data-min="45">45 นาที</button>
+      <button id="tgo">เริ่ม</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>ปฏิทินการฝึก</h2>
+    <div class="muted">ช่องเขียว = วันที่เช็คอิน · ย้อนหลัง 12 สัปดาห์</div>
+    <div class="cal" id="cal" style="margin-top:12px"></div>
+    <h3 style="margin-top:20px">สัปดาห์นี้</h3>
+    <div class="week" id="week"></div>
+    <p class="muted" id="weekTxt"></p>
+  </div>
+</div></section>
+
+<style>
+.elo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:start}
+@media(max-width:900px){.elo{grid-template-columns:minmax(0,1fr)}}
+form.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:15px;color:var(--soft)}
+input[type=number],input[type=date],textarea{border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;background:var(--card);width:100%}
+form.row label{flex:1 1 140px}
+.prim{background:var(--g);color:#fff}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.bar{position:relative;height:18px;border-radius:9px;background:var(--g2);margin:26px 0 30px}
+.bar b{position:absolute;inset:0 auto 0 0;border-radius:9px;background:var(--g)}
+.bar s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--soft);text-decoration:none}
+.bar s::after{content:attr(data-v);position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--soft)}
+.hist{list-style:none;padding:0;margin:10px 0 0;max-height:200px;overflow:auto}
+.hist li{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;font-variant-numeric:tabular-nums}
+.hist button{min-height:36px;background:none;color:var(--soft)}
+.phase ul{margin:8px 0 0;padding-left:20px}.phase li{margin:4px 0}
+.tag{display:inline-block;background:var(--g2);border-radius:8px;padding:2px 10px;margin:4px 4px 0 0;font-size:14px}
+</style>
+<section class="band" style="background:var(--g2)"><div class="wrap">
+  <h2>พัฒนาการเรตติ้ง (Chess.com Rapid)</h2>
+  <div class="elo">
+    <div class="card">
+      <form class="row" id="eloF">
+        <label>วันที่<input type="date" id="eDate" required></label>
+        <label>เรตติ้ง<input type="number" id="eVal" min="100" max="3000" inputmode="numeric" required></label>
+        <button class="prim">บันทึก</button>
+      </form>
+      <div class="msg" id="eMsg"></div>
+      <div class="muted">ระยะทางสู่ 2500</div>
+      <div class="bar" id="bar"></div>
+      <ul class="hist" id="hist"></ul>
+    </div>
+    <div class="card"><div class="fig"><svg id="chart" role="img" aria-label="กราฟเรตติ้ง"></svg></div></div>
+  </div>
+  <div class="card phase" id="phase" style="margin-top:20px"></div>
+  <p class="muted" style="margin-top:14px">เกี่ยวกับเป้าหมาย 2500: ตำแหน่ง GM (แกรนด์มาสเตอร์) นับจากเรต FIDE 2500 ที่ได้จากการแข่งบนกระดานจริง ร่วมกับผลงานระดับ GM จากทัวร์นาเมนต์ (นอร์ม) เรต Chess.com ใช้วัดพัฒนาการได้ แต่ไม่นับเป็นตำแหน่ง ตั้งแต่ระยะ 5 เป็นต้นไปจึงควรเพิ่มเวลาฝึก ลงแข่งจริง และมีครูสอน</p>
+</div></section>
+
+<style>
+.vis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.vis{grid-template-columns:minmax(0,1fr)}}
+.vis ol,.vis ul{padding-left:22px;margin:8px 0 0}.vis li{margin:7px 0}
+.vis li b{font-family:Kanit,sans-serif;font-weight:500}
+.drill{background:var(--g);color:#fff;border:0}
+.drill .chip{background:rgba(0,0,0,.22);color:#fff}.drill .chip[aria-pressed=true]{background:var(--gold);color:#1b1405}
+.q{font-size:clamp(24px,3.6vw,32px);min-height:2.4em;margin:6px 0 10px}
+.ans{display:flex;flex-wrap:wrap;gap:8px}
+.ans button{flex:1 1 64px;min-height:56px;font-size:20px;background:#fff;color:#17201b}
+.ans button:disabled{opacity:.45;cursor:default}
+.drill .msg{color:#fff;font-weight:400;min-height:3.2em}
+.score{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:8px}
+.score b{font-family:Kanit,sans-serif;font-size:24px;color:var(--gold)}
+.drill #dGo{background:var(--gold);color:#1b1405}
+.ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:20px}
+.ladder .card{padding:16px}.ladder .card.cur{border:2px solid var(--gold)}
+.ladder h3 span{display:block;font:400 14px Sarabun,sans-serif;color:var(--soft)}
+.ladder p{margin:6px 0 0;font-size:15px}
+.vis a{color:var(--g);font-weight:600}
+</style>
+<section class="band"><div class="wrap">
+  <h2>ฝึกมองล่วงหน้า</h2>
+  <p class="muted" style="margin-top:-6px">มองล่วงหน้าเก่งยังไม่พอ ต้องมองให้ถูกวิธีด้วย ใช้ 4 ขั้นนี้ในตาที่สำคัญ แล้วฝึกภาพในหัวทุกวันด้วยแบบฝึกด้านขวา</p>
+  <div class="vis">
+    <div class="card">
+      <h3>4 ขั้นคิดก่อนเดิน</h3>
+      <ol>
+        <li><b>ดูตาที่คู่แข่งเพิ่งเดิน</b> เขาขู่อะไร หมากตัวไหนของเราถูกโจมตี</li>
+        <li><b>หาตาที่เป็นไปได้ 2–3 ตา</b> เริ่มจากตาบังคับก่อนเสมอ: รุก → กิน → ขู่</li>
+        <li><b>คิดทีละสาย</b> ตาเรา → ตาที่ดีที่สุดของคู่แข่ง → ตาเรา … หยุดเมื่อไม่มีรุกหรือกินเหลือ แล้วสรุปว่าใครได้เปรียบ เพราะอะไร</li>
+        <li><b>ตรวจก่อนกด</b> ถ้าเดินตานี้ คู่แข่งมีรุก กิน หรือขู่อะไรตอบได้บ้าง</li>
+      </ol>
+      <h3 style="margin-top:18px">ความผิดพลาดที่คนมองล่วงหน้าได้มักทำ</h3>
+      <ul>
+        <li><b>คิดแต่ตาที่อยากให้คู่แข่งเดิน</b> ต้องคิดตาที่ดีที่สุดของเขาเสมอ ไม่ใช่ตาที่เราหวัง</li>
+        <li><b>ลงลึกสายเดียวเร็วเกินไป</b> ให้ไล่ทางเลือกของคู่แข่งให้ครบก่อน แล้วค่อยคิดลึก</li>
+        <li><b>หมากผี</b> ในหัวลืมว่าหมากย้ายไปแล้ว หรือนึกว่ายังอยู่ที่เดิม ให้พูดในใจทุกตาว่าหมากอยู่ช่องไหน</li>
+        <li><b>คิดจบแต่ไม่ประเมิน</b> ทุกสายต้องจบด้วยคำถามว่า "แล้วใครดีกว่า"</li>
+        <li><b>คิดนานทุกตาจนเวลาหมด</b> คิดลึกเฉพาะตอนมีรุก กิน แลกหมาก หรือเปลี่ยนแผน</li>
+      </ul>
+    </div>
+    <div class="card drill">
+      <h3>แบบฝึกภาพในหัว · รอบละ 60 วินาที</h3>
+      <div class="muted" style="color:#d8e6dc">ไม่มีกระดานให้ดู ต้องนึกภาพเอง</div>
+      <div class="chips" id="dTabs"></div>
+      <div class="q big" id="dQ">กดเริ่มเมื่อพร้อม</div>
+      <div class="ans" id="dA"></div>
+      <div class="msg" id="dFb"></div>
+      <div class="score"><span>เวลา <b id="dT">60</b></span><span>ถูก <b id="dS">0</b></span><span>ดีที่สุด <b id="dB">0</b></span><button id="dGo">เริ่ม 60 วินาที</button></div>
+      <p style="margin:14px 0 0;font-size:15px">ฝึกบนเว็บเพิ่ม: <a style="color:#fff" href="https://lichess.org/training/coordinate">Lichess Coordinates</a> · <a style="color:#fff" href="https://www.chess.com/vision">Chess.com Vision</a></p>
+    </div>
+  </div>
+  <div class="ladder" id="ladder"></div>
+</div></section>
+
+<style>
+.plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.plan .card{padding:16px}.plan .card.today{border:2px solid var(--gold)}
+.plan p{margin:6px 0 0;font-size:15px}
+.tm{font-family:Kanit,sans-serif;color:var(--g);white-space:nowrap}
+</style>
+<section class="band"><div class="wrap">
+  <h2>ตารางทั้งสัปดาห์</h2>
+  <div class="plan" id="plan"></div>
+  <p class="muted">วันหยุดพิเศษ ใช้ตารางวันเสาร์ · ช่วงสอบ ทำ Puzzle 10–15 นาทีพอ · ปิดเทอม จันทร์–ศุกร์สลับตารางเสาร์กับอาทิตย์</p>
+</div></section>
+
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+@media(max-width:800px){.res{grid-template-columns:minmax(0,1fr)}}
+.res a{color:var(--g);font-weight:600}
+.res li{margin:8px 0}
+.rules{background:var(--g);color:#fff;border:0}
+.rules ol{padding-left:22px;font-size:18px}
+</style>
+<section class="band" style="background:var(--g2)"><div class="wrap res">
+  <div class="card">
+    <h2>แหล่งเรียนฟรี</h2>
+    <ul>
+      <li><a href="https://lichess.org/learn">Lichess Learn</a>: บทเรียนพื้นฐานแบบเกม (ระยะ 1)</li>
+      <li><a href="https://lichess.org/practice">Lichess Practice</a>: ฝึกรุกฆาตและเอนด์เกมกับคอม</li>
+      <li><a href="https://lichess.org/training/themes">Lichess Puzzle ตามธีม</a>: เลือกธีมตามระยะของตัวเอง</li>
+      <li><a href="https://www.chess.com/lessons">Chess.com Lessons</a>: บทเรียนวิดีโอ</li>
+      <li><a href="https://lichess.org/analysis">Lichess Analysis</a>: วิเคราะห์เกมฟรีไม่จำกัด</li>
+    </ul>
+  </div>
+  <div class="card rules">
+    <h2>ก่อนเดินทุกตา ถาม 3 ข้อ</h2>
+    <ol><li>คู่แข่งเพิ่งเดินแล้วขู่อะไรเรา?</li><li>หมากเราตัวไหนไม่มีใครป้องกัน?</li><li>มีรุก กิน หรือขู่ ที่เราเล่นได้ไหม?</li></ol>
+  </div>
+</div></section>
+
+<style>
+.data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:800px){.data{grid-template-columns:minmax(0,1fr)}}
+.data .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--g2);font-weight:600;color:var(--ink);font-size:16px;cursor:pointer}
+.filebtn:focus-within{outline:3px solid var(--gold)}
+#inst{margin-bottom:6px}
+</style>
+<section class="band"><div class="wrap data">
+  <div class="card">
+    <h2>ติดตั้งเป็นแอป</h2>
+    <button class="prim" id="inst" hidden>ติดตั้งแอปลงเครื่องนี้</button>
+    <ol>
+      <li>คอมพิวเตอร์ (Chrome): กดไอคอนติดตั้งท้ายช่องที่อยู่เว็บ หรือปุ่ม ⋮ → <b>แคสต์ บันทึก และแชร์</b> → <b>ติดตั้งหน้าเว็บเป็นแอป</b></li>
+      <li>Android (Chrome): ปุ่ม ⋮ → <b>เพิ่มลงในหน้าจอหลัก</b> หรือ <b>ติดตั้งแอป</b></li>
+      <li>iPhone/iPad (Safari): ปุ่มแชร์ → <b>เพิ่มไปยังหน้าจอโฮม</b></li>
+    </ol>
+    <p class="muted" id="store">ข้อมูลเก็บไว้ในเบราว์เซอร์ของเครื่องนี้ ใช้ได้แม้ไม่มีอินเทอร์เน็ต ควรดาวน์โหลดไฟล์สำรองไว้เป็นระยะ</p>
+  </div>
+  <div class="card">
+    <h2>สำรองข้อมูล</h2>
+    <p class="muted">ดาวน์โหลดไฟล์สำรองเก็บไว้ หรือใช้ย้ายข้อมูลไปเครื่องอื่น</p>
+    <div class="btns"><button id="bkFile">ดาวน์โหลดไฟล์สำรอง</button><label class="filebtn">นำเข้าไฟล์สำรอง<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
+    <textarea id="bk" rows="3" placeholder="หรือวางข้อมูลสำรองแบบข้อความที่นี่" style="margin-top:12px"></textarea>
+    <div class="btns"><button id="bkCopy">คัดลอกเป็นข้อความ</button><button id="bkLoad">กู้คืนจากข้อมูลที่วาง</button></div>
+    <div class="msg" id="bkMsg"></div>
+  </div>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const DN=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const DS=['อา','จ','อ','พ','พฤ','ศ','ส'];
+const MN=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thDate=d=>`วัน${DN[d.getDay()]}ที่ ${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()+543}`;
+
+const P={
+  1:[{t:'18:05–18:35',l:'รอบเย็น',it:['แบบฝึกภาพในหัว 1 รอบ (60 วินาที) ในแอปนี้','Puzzle 10 นาที ห้ามแตะหมากจนคิดจบทั้งสาย','บทเรียนสั้น 15 นาที (Lichess Learn / Chess.com Lessons)']}],
+  2:[{t:'18:05–18:35',l:'รอบเย็น',it:['เล่น Rapid 10|0 หนึ่งเกม ใช้ 4 ขั้นคิดในตาที่สำคัญ','เปิด Game Review ดูตาที่พลาดหนัก 5–10 นาที']}],
+  3:[{t:'18:05–18:35',l:'รอบเย็น',it:['แบบฝึกภาพในหัว 1 รอบ (60 วินาที)','Puzzle 10 นาที ห้ามแตะหมากจนคิดจบทั้งสาย','บทเรียนต่อจากวันจันทร์ 15 นาที']}],
+  4:[{t:'18:05–18:35',l:'รอบเย็น',it:['เล่น Rapid 10|0 หนึ่งเกม ใช้ 4 ขั้นคิดในตาที่สำคัญ','ดูตาที่พลาด แล้วถามว่าพลาดขั้นไหนใน 4 ขั้น']}],
+  5:[{t:'18:05–18:35',l:'รอบเย็น',it:['แบบฝึกภาพในหัว 1 รอบ (60 วินาที)','Puzzle 10 นาที','เอนด์เกม 15 นาที (Lichess Practice เล่นกับคอมจนชนะ)']}],
+  6:[{t:'10:00–10:45',l:'รอบเช้า',it:['เรียนหัวข้อใหม่ 1 เรื่องจากระยะปัจจุบัน','ฝึกมองล่วงหน้าตามบันไดขั้นของตัวเอง 10 นาที','Puzzle ธีมเดียวกัน 10 นาที']},
+     {t:'15:00–15:50',l:'รอบบ่าย',it:['Rapid 15|10 เกมที่ 1','Rapid 15|10 เกมที่ 2','จดว่าเปิดเกมแบบไหน']}],
+  0:[{t:'10:00–10:45',l:'รอบเช้า',it:['ทบทวน 2 เกมที่แพ้ด้วย Game Review','เขียนสั้น ๆ ว่าพลาดเพราะอะไร']},
+     {t:'15:00–15:30',l:'รอบบ่าย',it:['Puzzle 20 นาที','บันทึกเรตติ้งของสัปดาห์ในแอปนี้']}]
+};
+const MODES=[['normal','วันปกติ'],['holiday','หยุดพิเศษ'],['exam','ช่วงสอบ'],['break','ปิดเทอม']];
+const EXAM=[{t:'18:05–18:20',l:'ช่วงสอบ',it:['Puzzle 10–15 นาที พอให้มือไม่ตก (งดเกมจัดอันดับ)']}];
+function plan(k){const d=parse(k),w=d.getDay(),m=S.modes[k]||'normal';
+  if(m==='holiday')return P[6];if(m==='exam')return EXAM;
+  if(m==='break'&&w>=1&&w<=5)return w%2?P[6]:P[0];return P[w]}
+
+const PH=[
+ {n:'ระยะ 1 · ไม่แขวนหมาก',a:0,b:600,f:['จบบทเรียนพื้นฐานใน Lichess Learn','รุกฆาตพื้นฐาน: เรือ+คิง และ ควีน+คิง ไล่คิงเดี่ยว','หลักเปิดเกม: คุมกลางกระดาน · ออกม้าและบิชอปก่อน · เข้าป้อมเร็ว','ก่อนเดินทุกตา ดูว่าหมากเราตัวไหนถูกกินได้'],th:['Mate in 1','Hanging piece','Fork'],ok:'เล่น 10 เกมติดกัน แขวนหมากใหญ่ไม่เกิน 2 เกม'},
+ {n:'ระยะ 2 · กลยุทธ์ระยะสั้น',a:600,b:1000,f:['เห็น Fork, Pin, Skewer, Discovered attack ได้ทันที','Mate in 2 และรุกฆาตแถวหลัง','เปิดเกมประจำ: ขาว 1.e4 (Italian) · ดำตอบ e4 ด้วย e5 · ตอบ d4 ด้วย d5','ได้เปรียบหมากแล้ว แลกหมากให้เกมง่ายขึ้น'],th:['Pin','Skewer','Discovered attack','Mate in 2','Back rank mate'],ok:'Puzzle rating บน Lichess ราว 1300+ และชนะเกมที่ได้เปรียบหมากเกือบทุกครั้ง'},
+ {n:'ระยะ 3 · วางแผนกลางเกม',a:1000,b:1300,f:['หลังเปิดเกม ถามว่าหมากตัวไหนทำงานน้อยที่สุด แล้วพามาทำงาน','เรือไปช่องเปิด · โจมตีหมากหรือเบี้ยที่ไม่มีใครป้องกัน','เอนด์เกมเบี้ย: Opposition และกฎสี่เหลี่ยม','คิดล่วงหน้า 2–3 ตาในจังหวะสำคัญ'],th:['Middlegame','Advantage','Pawn endgame','Mate in 3'],ok:'มีแผนหลังเปิดเกมได้เอง และจบเอนด์เกมเบี้ยง่าย ๆ ได้ถูก'},
+ {n:'ระยะ 4 · คิดลึกขึ้น',a:1300,b:1500,f:['คำนวณ 3–4 ตาก่อนแลกหมากหรือโจมตี','เอนด์เกมเรือพื้นฐาน','วิเคราะห์เกมตัวเองก่อนเปิด Game Review แล้วเทียบกับคอม','ลงทัวร์นาเมนต์ Rapid ออนไลน์เดือนละ 1–2 ครั้ง'],th:['Rook endgame','Defensive move','Quiet move','Long puzzles'],ok:'เรต Rapid อยู่เหนือ 1500 ต่อเนื่อง 2–3 สัปดาห์'},
+ {n:'ระยะ 5 · ผู้เล่นระดับชมรม',a:1500,b:1800,f:['สร้างชุดเปิดเกมของตัวเองให้ลึก 8–10 ตา และรู้แผนหลังเปิดเกม','โครงสร้างเบี้ย: เบี้ยโดดเดี่ยว เบี้ยซ้อน เบี้ยผ่าน','โจทย์คำนวณยาว 4–5 ตาจากภาพ โดยไม่ขยับหมาก','ลงแข่งรายการจริงบนกระดาน เริ่มรายการเยาวชน'],th:['Advanced pawn','Attacking f2/f7','Sacrifice','Intermezzo'],ok:'เรต 1800 ต่อเนื่อง และเริ่มมีเรต FIDE จากการแข่งจริง',h:'ราว 8–10 ชม./สัปดาห์'},
+ {n:'ระยะ 6 · ผู้เล่นแข็งแรง',a:1800,b:2000,f:['ศึกษาเกมของแกรนด์มาสเตอร์ อธิบายได้ว่าแต่ละตาเดินเพื่ออะไร','ตำแหน่งที่ต้องอดทน: เดินเงียบ ๆ ปรับหมากให้ดีขึ้น','เอนด์เกมเรือและบิชอป-ม้าที่สำคัญ','มีครูช่วยตรวจเกมอย่างน้อยเดือนละครั้ง'],th:['Quiet move','Zugzwang','Endgame','Very long puzzles'],ok:'เรต 2000 และชนะคู่แข่งระดับเดียวกันในการแข่งจริงได้สม่ำเสมอ',h:'ราว 10–15 ชม./สัปดาห์ + ครู'},
+ {n:'ระยะ 7 · ระดับมาสเตอร์',a:2000,b:2200,f:['เตรียมเปิดเกมเฉพาะคู่แข่ง และทบทวนด้วยโปรแกรมวิเคราะห์','คำนวณ 6 ตาขึ้นไปในตำแหน่งซับซ้อน และเทียบสายอย่างเป็นระบบ','ฝึกเล่นแบบปิดตาทีละน้อย','แข่งรายการ FIDE เป็นประจำ'],th:['Long puzzles','Defensive move','Crushing'],ok:'เรต FIDE 2200 (ระดับ CM/FM)',h:'15–20 ชม./สัปดาห์ + ครูประจำ'},
+ {n:'ระยะ 8 · เส้นทาง IM และ GM',a:2200,b:2500,f:['ทำงานกับครูระดับปรมาจารย์อย่างจริงจัง','แข่งรายการที่มีผู้เล่นระดับ GM เพื่อเก็บนอร์ม','ฝึกด้านร่างกายและจิตใจสำหรับเกมยาว 4–6 ชั่วโมง','วิเคราะห์ทุกเกมแข่งอย่างละเอียด'],th:['Master games','Very long puzzles'],ok:'เรต FIDE 2500 พร้อมนอร์ม GM ครบ',h:'20+ ชม./สัปดาห์ เหมือนนักกีฬาเต็มตัว'}
+];
+PH.slice(0,4).forEach(p=>p.h='ราว 5 ชม./สัปดาห์ (ตารางนี้)');
+const LAD=[
+ {n:'ขั้น 1',r:'ถึงเรต 1000',t:'คิดครบ 1 ตาเต็มทุกครั้ง',d:'ตาเรา + ตาตอบที่ดีที่สุดของคู่แข่ง ก่อนกดเดินทุกตา ไม่ข้ามแม้ตาที่ดูง่าย',a:0,b:1000},
+ {n:'ขั้น 2',r:'1000–1500',t:'คำนวณ 2–3 ตาเต็มเมื่อมีตาบังคับ',d:'ทำ Puzzle โดยไม่แตะหมากจนคิดจบทั้งสาย ถ้าคิดไม่จบห้ามเดาเดิน',a:1000,b:1500},
+ {n:'ขั้น 3',r:'1500–2000',t:'เขียนสายที่คิดลงกระดาษ',d:'ดูโจทย์ยาว 4–5 ตาจากภาพ เขียนทุกสายที่คิด (ตาเราและทางเลือกของคู่แข่ง) แล้วเทียบกับเฉลยว่าพลาดสายไหน',a:1500,b:2000},
+ {n:'ขั้น 4',r:'2000+',t:'ปิดตาและคิดลึก',d:'เล่นแบบปิดตาทีละน้อย คำนวณ 6 ตาขึ้นไป และเทียบหลายสายอย่างเป็นระบบก่อนตัดสินใจ',a:2000,b:9999}
+];
+
+let S={checkins:{},done:{},modes:{},elo:[{d:'2026-12-07',r:197}],u:0};
+const LK='chess1500-v1';
+try{const l=JSON.parse(localStorage.getItem(LK));if(l&&l.checkins)S=l}catch(e){}
+function save(){S.u=Date.now();try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){$('store').textContent='บันทึกในเครื่องไม่ได้ (โหมดไม่ระบุตัวตน?) ควรดาวน์โหลดไฟล์สำรอง'}render()}
+
+const T=()=>key(new Date());
+function streak(){let d=new Date(),n=0;if(!S.checkins[key(d)])d=addD(d,-1);while(S.checkins[key(d)]){n++;d=addD(d,-1)}return n}
+function best(){const ks=Object.keys(S.checkins).sort();let b=0,c=0,p=null;for(const k of ks){c=p&&key(addD(parse(p),1))===k?c+1:1;b=Math.max(b,c);p=k}return b}
+const lastElo=()=>S.elo.length?S.elo[S.elo.length-1].r:null;
+
+function renderToday(){const k=T(),m=S.modes[k]||'normal';
+  $('modes').innerHTML=MODES.map(([v,l])=>`<button class="chip" data-m="${v}" aria-pressed="${v===m}">${l}</button>`).join('');
+  const dn=S.done[k]||[];
+  $('sessions').innerHTML=plan(k).map((s,i)=>`<div class="sess"><h3>${s.l}<span>${s.t}</span></h3>${s.it.map((t,j)=>{const id=i+'-'+j,on=dn.includes(id);return `<label class="task${on?' done':''}"><input type="checkbox" data-t="${id}"${on?' checked':''}><span>${t}</span></label>`}).join('')}</div>`).join('');
+  const on=!!S.checkins[k];const ci=$('ci');ci.classList.toggle('ok',on);
+  ci.textContent=on?'เช็คอินแล้ว เยี่ยมมาก!':'เช็คอิน: วันนี้ฉันฝึกแล้ว';$('unci').hidden=!on}
+
+function renderCal(){const now=new Date(),tk=T();const mon=addD(now,-((now.getDay()+6)%7));const start=addD(mon,-77);
+  let h='';for(let r=0;r<7;r++){h+=`<span>${DS[(r+1)%7]}</span>`;for(let c=0;c<12;c++){const d=addD(start,c*7+r),k=key(d);
+    h+=`<i class="${S.checkins[k]?'on':''}${k===tk?' now':''}${d>now?' fut':''}" title="${d.getDate()} ${MN[d.getMonth()]}"></i>`}}
+  $('cal').innerHTML=h;
+  let w='',n=0;for(let i=0;i<7;i++){const d=addD(mon,i),on=!!S.checkins[key(d)];if(on)n++;w+=`<div class="${on?'on':''}">${DS[d.getDay()]}</div>`}
+  $('week').innerHTML=w;$('weekTxt').textContent=`สัปดาห์นี้ฝึกไปแล้ว ${n} จาก 7 วัน`}
+
+function renderStats(){const s=streak();$('sStreak').textContent=s+' วัน';$('sBest').textContent=best()+' วัน';
+  $('sTotal').textContent=Object.keys(S.checkins).length+' วัน';const e=lastElo();$('sElo').textContent=e??'–'}
+
+function renderElo(){const e=lastElo()??0;
+  $('bar').innerHTML=`<b style="width:${Math.min(100,e/25)}%"></b>`+[1000,1500,2000,2500].map(v=>`<s style="left:${v/25}%" data-v="${v}"></s>`).join('');
+  $('hist').innerHTML=S.elo.slice().reverse().map((x,i)=>{const d=parse(x.d);return `<li><span>${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()+543}</span><b>${Number(x.r)}</b><button data-del="${S.elo.length-1-i}" aria-label="ลบ">ลบ</button></li>`}).join('')||'<li class="muted">ยังไม่มีข้อมูล</li>';
+  const p=PH.find(p=>e<p.b)||PH[PH.length-1],gap=Math.max(0,p.b-e);
+  $('ladder').innerHTML=LAD.map(l=>`<div class="card${e>=l.a&&e<l.b?' cur':''}"><h3>${l.n} · ${l.t}<span>${l.r}${e>=l.a&&e<l.b?' · ขั้นของตอนนี้':''}</span></h3><p>${l.d}</p></div>`).join('');
+  $('phase').innerHTML=`<h3>ตอนนี้อยู่${p.n} (${PH.indexOf(p)+1} จาก ${PH.length})</h3><p class="muted" style="margin:4px 0 0">อีก ${gap} แต้มจะถึง ${p.b} · เวลาฝึกที่ควรมี: ${p.h} · ผ่านระยะนี้เมื่อ: ${p.ok}</p><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul><div style="margin-top:10px">${p.th.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`;
+  draw()}
+const sv=$('chart');
+function draw(){const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const L=44,R=14,Tp=14,B=28;
+  const pts=S.elo.map(x=>({t:parse(x.d).getTime(),r:Number(x.r)}));
+  const t0=pts.length?pts[0].t:Date.now(),t1=Math.max(pts.length?pts[pts.length-1].t:t0,t0+864e5*28);
+  const X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=r=>Tp+(1-r/2600)*(H-Tp-B);
+  let g='';for(const v of[0,500,1000,1500,2000]){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`}
+  g+=`<line x1="${L}" x2="${W-R}" y1="${Y(2500)}" y2="${Y(2500)}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="6 5"/><text x="${L-6}" y="${Y(2500)+4}" text-anchor="end" font-size="12" fill="var(--gold)">2500</text><text x="${W-R}" y="${Y(2500)-6}" text-anchor="end" font-size="13" fill="var(--gold)" font-weight="600">เป้าหมาย GM</text>`;
+  if(pts.length){const d=pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.r).toFixed(1)).join('');
+    g+=`<path d="${d}" fill="none" stroke="var(--g)" stroke-width="3" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.r)}" r="4.5" fill="var(--g)"/>`).join('');
+    const a=new Date(t0),z=new Date(t1);g+=`<text x="${L}" y="${H-8}" font-size="12" fill="var(--soft)">${a.getDate()} ${MN[a.getMonth()]}</text><text x="${W-R}" y="${H-8}" text-anchor="end" font-size="12" fill="var(--soft)">${z.getDate()} ${MN[z.getMonth()]}</text>`}
+  sv.innerHTML=g}
+const ro=new ResizeObserver(draw);ro.observe(sv);
+
+function renderPlan(){const w=new Date().getDay();
+  $('plan').innerHTML=[1,2,3,4,5,6,0].map(d=>`<div class="card${d===w?' today':''}"><h3>${DN[d]}</h3>${P[d].map(s=>`<p><span class="tm">${s.t}</span> ${s.it.join(' · ')}</p>`).join('')}</div>`).join('')}
+
+function render(){$('today').textContent=thDate(new Date());renderStats();renderToday();renderCal();renderElo();renderPlan();if(typeof dShow==='function')dShow()}
+
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const k=T();
+  if(b.dataset.m==='normal')delete S.modes[k];else S.modes[k]=b.dataset.m;delete S.done[k];save()});
+$('sessions').addEventListener('change',e=>{const id=e.target.dataset.t;if(!id)return;const k=T();const a=new Set(S.done[k]||[]);
+  e.target.checked?a.add(id):a.delete(id);S.done[k]=[...a];
+  const all=plan(k).reduce((n,s)=>n+s.it.length,0);
+  $('ciMsg').textContent=a.size===all&&!S.checkins[k]?'ครบทุกข้อแล้ว กดเช็คอินได้เลย':'';save()});
+$('ci').addEventListener('click',()=>{const k=T();if(S.checkins[k])return;S.checkins[k]=Date.now();
+  const s=streak();$('ciMsg').textContent=s>1?`ต่อเนื่อง ${s} วันแล้ว รักษาไว้นะ!`:'เริ่มนับวันแรกแล้ว พรุ่งนี้มาต่อนะ!';save()});
+$('unci').addEventListener('click',()=>{delete S.checkins[T()];$('ciMsg').textContent='ยกเลิกเช็คอินวันนี้แล้ว';save()});
+
+$('eDate').value=T();
+$('eloF').addEventListener('submit',e=>{e.preventDefault();const d=$('eDate').value,r=Math.round(Number($('eVal').value));
+  if(!d||!(r>=100&&r<=3000)){$('eMsg').textContent='กรอกเรตติ้งระหว่าง 100–3000';return}
+  const prev=lastElo();S.elo=S.elo.filter(x=>x.d!==d);S.elo.push({d,r});S.elo.sort((a,b)=>a.d<b.d?-1:1);
+  $('eMsg').textContent=prev!=null?(r>=prev?`ขึ้นมา ${r-prev} แต้มจากครั้งก่อน`:`ลดลง ${prev-r} แต้ม ไม่เป็นไร ดูเกมที่แพ้แล้วไปต่อ`):'บันทึกแล้ว';
+  $('eVal').value='';save()});
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='ยืนยันลบ';return}S.elo.splice(Number(b.dataset.del),1);save()});
+
+let left=1800,run=null,ac=null;
+const showT=()=>{$('tm').textContent=pad(Math.floor(left/60))+':'+pad(left%60)};
+function beep(){try{const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.value=.2;o.start();o.stop(ac.currentTime+.8)}catch(e){}}
+document.querySelectorAll('[data-min]').forEach(b=>b.addEventListener('click',()=>{clearInterval(run);run=null;left=b.dataset.min*60;$('tgo').textContent='เริ่ม';showT()}));
+$('tgo').addEventListener('click',()=>{try{ac=ac||new AudioContext()}catch(e){}
+  if(run){clearInterval(run);run=null;$('tgo').textContent='ต่อ';return}
+  $('tgo').textContent='หยุดชั่วคราว';run=setInterval(()=>{left--;showT();if(left<=0){clearInterval(run);run=null;left=0;$('tgo').textContent='เริ่ม';beep();$('ciMsg').textContent='หมดเวลาแล้ว อย่าลืมเช็คอิน!'}},1000)});
+
+$('bkCopy').addEventListener('click',async()=>{const t=JSON.stringify(S);$('bk').value=t;
+  try{await navigator.clipboard.writeText(t);$('bkMsg').textContent='คัดลอกแล้ว เก็บไว้ในโน้ตหรืออีเมลได้'}catch(e){$('bkMsg').textContent='เลือกข้อความในช่องแล้วคัดลอกเองได้เลย'}});
+$('bkLoad').addEventListener('click',e=>{let d;try{d=JSON.parse($('bk').value)}catch(x){}
+  if(!d||typeof d.checkins!=='object'||!Array.isArray(d.elo)){$('bkMsg').textContent='ข้อมูลไม่ถูกต้อง';return}
+  const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='ยืนยัน: แทนที่ข้อมูลปัจจุบัน';return}
+  b.dataset.c='';b.textContent='กู้คืนจากข้อมูลที่วาง';restore(d);$('bkMsg').textContent='กู้คืนแล้ว'});
+
+/* แบบฝึกภาพในหัว */
+const FL='abcdefgh',nm=([x,y])=>FL[x]+(y+1),rs=()=>[Math.floor(Math.random()*8),Math.floor(Math.random()*8)];
+const KM=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
+function kpath(a,b){const pr={},q=[a],k=s=>s[0]*8+s[1];pr[k(a)]=null;
+  while(q.length){const s=q.shift();if(k(s)===k(b))break;for(const[dx,dy]of KM){const n=[s[0]+dx,s[1]+dy];if(n[0]<0||n[0]>7||n[1]<0||n[1]>7||k(n)in pr)continue;pr[k(n)]=s;q.push(n)}}
+  const p=[];let c=b;while(c){p.unshift(c);c=pr[k(c)]}return p}
+function rel(a,b){if(a[1]===b[1])return'แถวเดียวกัน';if(a[0]===b[0])return'ตาเดียวกัน';if(Math.abs(a[0]-b[0])===Math.abs(a[1]-b[1]))return'แนวทแยงเดียวกัน';return''}
+const DR={
+ color:{n:'สีของช่อง',make(){const s=rs();const dark=(s[0]+s[1])%2===0;return{q:`ช่อง ${nm(s)} สีอะไร?`,o:['ขาว','ดำ'],a:dark?'ดำ':'ขาว',e:`${nm(s)} เป็นช่องสี${dark?'ดำ':'ขาว'} (a1 เป็นช่องดำ)`}}},
+ knight:{n:'ม้าไปกี่ตา',make(){let a,b;do{a=rs();b=rs()}while(nm(a)===nm(b));const p=kpath(a,b),d=p.length-1;
+   return{q:`ม้าจาก ${nm(a)} ไป ${nm(b)} ต้องเดินน้อยที่สุดกี่ตา?`,o:['1','2','3','4','5','6'],a:String(d),e:`${d} ตา เช่น ${p.map(nm).join(' → ')}`}}},
+ queen:{n:'ควีนเห็นไหม',make(){const a=rs(),want=Math.random()<.5;let b;do{b=rs()}while(nm(a)===nm(b)||!!rel(a,b)!==want);const r=rel(a,b);
+   return{q:`ควีนที่ ${nm(a)} เดินถึงช่อง ${nm(b)} ได้ไหม (กระดานว่าง)?`,o:['ได้','ไม่ได้'],a:r?'ได้':'ไม่ได้',e:r?`ได้ เพราะอยู่${r}`:'ไม่ได้ ไม่อยู่แถว ตา หรือแนวทแยงเดียวกัน'}}}
+};
+let dk='color',cur=null,dLeft=60,dRun=null,dSc=0;
+function dShow(){S.vis=S.vis||{};$('dTabs').innerHTML=Object.entries(DR).map(([k,v])=>`<button class="chip" data-d="${k}" aria-pressed="${k===dk}">${v.n}</button>`).join('');
+  $('dB').textContent=(S.vis[dk]||0);$('dT').textContent=dLeft;$('dS').textContent=dSc}
+function dNext(){cur=DR[dk].make();$('dQ').textContent=cur.q;$('dA').innerHTML=cur.o.map(o=>`<button data-a="${o}">${o}</button>`).join('')}
+function dStop(){clearInterval(dRun);dRun=null;$('dA').querySelectorAll('button').forEach(b=>b.disabled=true);$('dGo').textContent='เริ่มอีกรอบ';
+  const k=T();S.vis=S.vis||{};const old=S.vis[dk]||0;if(dSc>old)S.vis[dk]=dSc;S.vis.days=S.vis.days||{};S.vis.days[k]=(S.vis.days[k]||0)+1;
+  $('dQ').textContent=dSc>old?`สถิติใหม่! ถูก ${dSc} ข้อ`:`จบรอบ ถูก ${dSc} ข้อ`;$('dFb').textContent=`วันนี้ฝึกไปแล้ว ${S.vis.days[k]} รอบ`;save()}
+$('dTabs').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||dRun)return;dk=b.dataset.d;dSc=0;dLeft=60;$('dQ').textContent='กดเริ่มเมื่อพร้อม';$('dA').innerHTML='';$('dFb').textContent='';dShow()});
+$('dGo').addEventListener('click',()=>{if(dRun){dStop();return}dSc=0;dLeft=60;$('dFb').textContent='';$('dGo').textContent='หยุด';dShow();dNext();
+  dRun=setInterval(()=>{dLeft--;$('dT').textContent=dLeft;if(dLeft<=0)dStop()},1000)});
+$('dA').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!dRun||!cur)return;
+  const ok=b.dataset.a===cur.a;if(ok)dSc++;$('dS').textContent=dSc;$('dFb').textContent=(ok?'ถูก! ':'ยังไม่ใช่ · ')+cur.e;dNext()});
+
+render();dShow();
+let lastDay=T();setInterval(()=>{if(T()!==lastDay){lastDay=T();render()}},60000);
+
+function restore(d){if(!d||typeof d.checkins!=='object'||!Array.isArray(d.elo))return false;
+  S={checkins:d.checkins||{},done:d.done||{},modes:d.modes||{},vis:(d.vis&&typeof d.vis==='object')?d.vis:{},elo:d.elo.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&Number(x.r)>0).map(x=>({d:x.d,r:Number(x.r)})),u:0};save();return true}
+$('bkFile').addEventListener('click',()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='chess-backup-'+T()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('bkMsg').textContent='ดาวน์โหลดไฟล์สำรองแล้ว'});
+$('bkIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){}
+  $('bkMsg').textContent=restore(d)?'นำเข้าไฟล์สำรองแล้ว':'ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป';e.target.value=''});
+let dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});
+$('inst').addEventListener('click',async()=>{if(!dp)return;dp.prompt();await dp.userChoice.catch(()=>{});dp=null;$('inst').hidden=true});
+window.addEventListener('appinstalled',()=>{$('inst').hidden=true});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
